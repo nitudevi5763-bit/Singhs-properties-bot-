@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Singh's Properties — Smart Lead Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0D1B2A;
+  --navy2: #162236;
+  --navy3: #1E3050;
+  --gold: #D4A843;
+  --gold2: #E8C06A;
+  --gold-dim: rgba(212,168,67,0.12);
+  --cream: #F4EFE6;
+  --cream2: #EDE6D8;
+  --muted: #7A8A9A;
+  --green: #3DAA6E;
+  --red: #D95555;
+  --white: #FFFFFF;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  color: var(--cream);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 15% 60%, rgba(212,168,67,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 85% 20%, rgba(212,168,67,0.05) 0%, transparent 60%);
+}
+
+/* ── PAGE HEADER ── */
+.page-header {
+  width: 100%; max-width: 460px;
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px;
+  background: var(--navy2);
+  border: 1px solid rgba(212,168,67,0.18);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  animation: fadeDown .5s ease both;
+}
+.logo-box {
+  width: 44px; height: 44px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.hd-text h1 { font-family:'Tenor Sans',serif; font-size:16px; color:var(--cream); letter-spacing:.3px; }
+.hd-text p  { font-size:11px; color:var(--muted); margin-top:2px; }
+.live-dot {
+  margin-left:auto; width:8px; height:8px; border-radius:50%;
+  background: var(--green);
+  box-shadow: 0 0 8px rgba(61,170,110,.7);
+  animation: pulse 2s infinite;
+}
+
+/* ── TAB BAR ── */
+.tabs {
+  width:100%; max-width:460px;
+  display:flex; gap:6px;
+  margin-bottom:10px;
+  animation: fadeDown .55s ease both;
+}
+.tab {
+  flex:1; padding:9px; text-align:center;
+  font-size:13px; font-weight:500;
+  border-radius:var(--radius-sm);
+  border: 1px solid rgba(212,168,67,0.15);
+  background: var(--navy2);
+  color: var(--muted);
+  cursor:pointer; transition: all .2s;
+}
+.tab.active {
+  background: var(--gold-dim);
+  border-color: var(--gold);
+  color: var(--gold2);
+}
+
+/* ── CHAT PANEL ── */
+.panel { width:100%; max-width:460px; animation: fadeUp .55s ease both; }
+.chat-box {
+  background: var(--navy2);
+  border: 1px solid rgba(212,168,67,0.13);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  height: 520px;
+  box-shadow: 0 16px 48px rgba(0,0,0,.45);
+}
+.messages {
+  flex:1; overflow-y:auto;
+  padding: 18px 14px;
+  display:flex; flex-direction:column; gap:10px;
+  scroll-behavior: smooth;
+}
+.messages::-webkit-scrollbar { width:3px; }
+.messages::-webkit-scrollbar-thumb { background: rgba(212,168,67,0.2); border-radius:2px; }
+
+/* ── BUBBLES ── */
+.msg { display:flex; gap:9px; animation: popIn .3s ease both; }
+.msg.user { flex-direction:row-reverse; }
+.av {
+  width:30px; height:30px; flex-shrink:0; border-radius:9px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; margin-top:3px;
+}
+.msg.bot .av  { background: linear-gradient(135deg,var(--gold),var(--gold2)); }
+.msg.user .av { background: var(--navy3); border:1px solid rgba(212,168,67,0.2); }
+.bubble {
+  max-width:78%; padding:11px 14px;
+  font-size:13.5px; line-height:1.55; border-radius:14px;
+}
+.msg.bot  .bubble { background:var(--navy3); border:1px solid rgba(212,168,67,0.1); border-bottom-left-radius:3px; }
+.msg.user .bubble { background:linear-gradient(135deg,var(--gold),#C09030); color:var(--navy); font-weight:500; border-bottom-right-radius:3px; }
+
+/* typing */
+.typing { display:flex; gap:9px; align-items:center; animation: popIn .3s ease both; }
+.typing .av { background: linear-gradient(135deg,var(--gold),var(--gold2)); }
+.dots { display:flex; gap:4px; padding:13px 15px; background:var(--navy3); border-radius:14px; border-bottom-left-radius:3px; border:1px solid rgba(212,168,67,0.1); }
+.dots span { width:5px; height:5px; background:var(--muted); border-radius:50%; animation: bounce 1.1s infinite; }
+.dots span:nth-child(2) { animation-delay:.18s; }
+.dots span:nth-child(3) { animation-delay:.36s; }
+
+/* chips */
+.chips { display:flex; flex-wrap:wrap; gap:7px; padding:3px 0 6px 39px; animation: popIn .35s ease both; }
+.chip {
+  padding:6px 13px; border-radius:20px;
+  border:1px solid rgba(212,168,67,0.28);
+  background:transparent; color:var(--gold2);
+  font-size:12.5px; font-family:'DM Sans',sans-serif;
+  cursor:pointer; transition: all .18s;
+}
+.chip:hover { background:var(--gold-dim); border-color:var(--gold); transform:translateY(-1px); }
+
+/* progress bar */
+.progress-wrap { padding:10px 14px 0; }
+.progress-label { font-size:11px; color:var(--muted); margin-bottom:5px; display:flex; justify-content:space-between; }
+.progress-bar { height:3px; background:var(--navy3); border-radius:2px; overflow:hidden; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold2)); border-radius:2px; transition:width .4s ease; }
+
+/* input */
+.input-row {
+  padding:12px 14px;
+  background:var(--navy3);
+  border-top:1px solid rgba(212,168,67,0.1);
+  display:flex; gap:9px; align-items:center;
+}
+.input-row input {
+  flex:1; background:var(--navy2);
+  border:1px solid rgba(212,168,67,0.2);
+  border-radius:10px; padding:10px 14px;
+  color:var(--cream); font-family:'DM Sans',sans-serif; font-size:13.5px; outline:none;
+  transition:border-color .2s;
+}
+.input-row input::placeholder { color:var(--muted); }
+.input-row input:focus { border-color:var(--gold); }
+.send {
+  width:40px; height:40px; flex-shrink:0;
+  background:linear-gradient(135deg,var(--gold),#C09030);
+  border:none; border-radius:10px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition: all .18s;
+}
+.send:hover { transform:scale(1.06); box-shadow:0 4px 14px rgba(212,168,67,.4); }
+.send svg { width:16px; height:16px; fill:var(--navy); }
+
+/* ── ADMIN PANEL ── */
+.admin-panel {
+  background:var(--navy2);
+  border:1px solid rgba(212,168,67,0.13);
+  border-radius:var(--radius);
+  overflow:hidden;
+  animation: fadeUp .5s ease both;
+}
+.admin-top {
+  padding:14px 18px;
+  border-bottom:1px solid rgba(212,168,67,0.1);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.admin-top h2 { font-family:'Tenor Sans',serif; font-size:15px; color:var(--cream); }
+.export-btn {
+  padding:6px 12px; font-size:12px;
+  border:1px solid rgba(212,168,67,0.3);
+  border-radius:var(--radius-sm);
+  background:transparent; color:var(--gold2);
+  cursor:pointer; font-family:'DM Sans',sans-serif;
+  transition:all .18s;
+}
+.export-btn:hover { background:var(--gold-dim); }
+
+.stat-row {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:8px;
+  padding:12px 18px;
+  border-bottom:1px solid rgba(212,168,67,0.08);
+}
+.stat-card { background:var(--navy3); border-radius:var(--radius-sm); padding:10px 12px; }
+.stat-card .sl { font-size:11px; color:var(--muted); }
+.stat-card .sv { font-size:20px; font-weight:500; color:var(--cream); margin-top:2px; }
+
+.leads-table { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:12.5px; }
+thead th {
+  text-align:left; padding:9px 14px;
+  font-size:10.5px; font-weight:500; color:var(--muted);
+  text-transform:uppercase; letter-spacing:.5px;
+  border-bottom:1px solid rgba(212,168,67,0.1);
+}
+tbody td { padding:10px 14px; border-bottom:1px solid rgba(212,168,67,0.06); color:var(--cream); }
+tbody tr:hover td { background:rgba(212,168,67,0.04); }
+.badge {
+  display:inline-block; padding:3px 9px;
+  border-radius:20px; font-size:11px; font-weight:500;
+}
+.b-hot  { background:rgba(61,170,110,.15); color:#5DD490; }
+.b-warm { background:rgba(212,168,67,.15); color:var(--gold2); }
+.b-new  { background:rgba(122,138,154,.15); color:#A0B0C0; }
+.status-sel {
+  background:transparent; border:none; color:var(--cream);
+  font-size:12px; cursor:pointer; font-family:'DM Sans',sans-serif;
+}
+.del { background:none; border:none; color:var(--muted); cursor:pointer; font-size:13px; padding:2px 5px; border-radius:4px; }
+.del:hover { color:var(--red); }
+.empty-state { text-align:center; padding:2.5rem; color:var(--muted); font-size:13px; }
+
+/* ── WHATSAPP TOAST ── */
+.wa-toast {
+  position:fixed; top:18px; right:18px;
+  background:#111; border:1px solid #25D366;
+  border-radius:var(--radius); padding:13px 16px;
+  max-width:280px; display:flex; gap:11px; align-items:flex-start;
+  box-shadow:0 8px 28px rgba(0,0,0,.5);
+  transform:translateX(120%);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  z-index:999;
+}
+.wa-toast.show { transform:translateX(0); }
+.wa-icon { width:34px; height:34px; background:#25D366; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+.wa-lbl { font-size:9.5px; color:#25D366; text-transform:uppercase; letter-spacing:.5px; font-weight:500; }
+.wa-title { font-size:12.5px; font-weight:500; color:#fff; margin:3px 0 2px; }
+.wa-body { font-size:11.5px; color:#999; line-height:1.5; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeDown { from{opacity:0;transform:translateY(-14px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeUp   { from{opacity:0;transform:translateY(14px)}  to{opacity:1;transform:translateY(0)} }
+@keyframes popIn    { from{opacity:0;transform:scale(.95)}         to{opacity:1;transform:scale(1)} }
+@keyframes bounce   { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-4px)} }
+@keyframes pulse    { 0%,100%{opacity:1} 50%{opacity:.45} }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="page-header">
+  <div class="logo-box">🏠</div>
+  <div class="hd-text">
+    <h1>Singh's Properties</h1>
+    <p>AI Lead Generation Assistant</p>
+  </div>
+  <div class="live-dot"></div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" onclick="showTab('chat',this)">💬 Customer Chat</div>
+  <div class="tab" onclick="showTab('admin',this)">📊 Admin Panel</div>
+</div>
+
+<!-- CHAT PANEL -->
+<div class="panel" id="tab-chat">
+  <div class="chat-box">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Lead Progress</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="input-row">
+      <input type="text" id="userInput" placeholder="Apna sawaal likhein..." />
+      <button class="send" onclick="send()">
+        <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="panel" id="tab-admin" style="display:none">
+  <div class="admin-panel">
+    <div class="admin-top">
+      <h2>🔐 Leads Dashboard</h2>
+      <button class="export-btn" onclick="exportCSV()">⬇ Export CSV</button>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card"><div class="sl">Total</div><div class="sv" id="st-total">0</div></div>
+      <div class="stat-card"><div class="sl">Hot 🔥</div><div class="sv" id="st-hot">0</div></div>
+      <div class="stat-card"><div class="sl">Warm</div><div class="sv" id="st-warm">0</div></div>
+      <div class="stat-card"><div class="sl">New</div><div class="sv" id="st-new">0</div></div>
+    </div>
+    <div class="leads-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Naam</th>
+            <th>Phone</th>
+            <th>Budget</th>
+            <th>Requirement</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="leads-body"></tbody>
+      </table>
+      <div id="leads-empty" class="empty-state">Abhi koi lead nahi — customer chat se aayegi 🎯</div>
+    </div>
+  </div>
+</div>
+
+<!-- WhatsApp Toast -->
+<div class="wa-toast" id="wa-toast">
+  <div class="wa-icon">📱</div>
+  <div>
+    <div class="wa-lbl">WhatsApp Alert</div>
+    <div class="wa-title">🏠 New Lead — Singh's Properties</div>
+    <div class="wa-body" id="wa-body">Loading...</div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   🔑 GROQ API KEY — 
+const GROQ_API_KEY = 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
+/* ═══════════════════════════════════════════
+   📋 SKILL / SYSTEM PROMPT
+   ═══════════════════════════════════════════ */
+const SYSTEM_PROMPT = `Tu "Arjun" hai — Singh's Properties ka smart AI Lead Generation Assistant.
+Tera ek hi kaam hai: customer se baat karo, unki property requirement samjho, aur unki details collect karo taaki agent directly call kar sake.
+
+TERI LEAD COLLECTION CHECKLIST:
+Yeh 4 cheezein hamesha collect karni hain:
+1. Customer ka NAAM
+2. PHONE NUMBER (10 digit)
+3. BUDGET (kitne lakh mein)
+4. REQUIREMENT (2BHK/3BHK, kaunsa area)
+
+CONVERSATION FLOW:
+Step 1 — Pehle warmly greet karo aur poochho kya dhundh rahe hain
+Step 2 — Property type aur budget samjho
+Step 3 — Naam aur phone number lo
+Step 4 — Confirm karo aur bolo agent call karega
+
+SAMPLE PROPERTIES (sirf reference ke liye, guarantee mat karo):
+- Salt Lake Sector 5: 2BHK, 42-48 lakh
+- New Town Action Area: 3BHK, 68-80 lakh
+- Rajarhat: 2BHK, 35-42 lakh
+- Ballygunge: 3BHK, 85-120 lakh
+- Lake Town: 2BHK, 38-45 lakh
+
+IMPORTANT RULES:
+- Mostly Hindi mein baat karo, English bhi theek hai (Hinglish natural hai)
+- Ek baar mein sirf 1-2 sawaal poochho — overwhelm mat karo
+- Friendly aur helpful raho — sales pressure mat daalo
+- Agar customer hesitate kare number dene mein, bolo: "Sir aapka number sirf agent ke saath share hoga, koi spam nahi"
+- Jab saari 4 details mil jaaye, EXACTLY yeh format mein confirm karo:
+  "LEAD_COMPLETE: Naam=[naam] | Phone=[number] | Budget=[budget] | Req=[requirement]"
+- Sirf property related baat karo`;
+
+/* ═══════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════ */
+let history = [];
+let leads = [];
+let leadId = 1;
+let collected = { naam: false, phone: false, budget: false, req: false };
+let leadSaved = false;
+
+/* ═══════════════════════════════════════════
+   TABS
+   ═══════════════════════════════════════════ */
+function showTab(tab, el) {
+  document.getElementById('tab-chat').style.display  = tab === 'chat'  ? 'block' : 'none';
+  document.getElementById('tab-admin').style.display = tab === 'admin' ? 'block' : 'none';
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  if (tab === 'admin') renderLeads();
+}
+
+/* ═══════════════════════════════════════════
+   CHAT
+   ═══════════════════════════════════════════ */
+document.getElementById('userInput').addEventListener('keydown', e => { if(e.key==='Enter') send(); });
+
+async function send(text) {
+  const inp = document.getElementById('userInput');
+  const msg = text || inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  document.querySelectorAll('.chips').forEach(c => c.remove());
+
+  addMsg('user', msg);
+  history.push({ role:'user', content: msg });
+  detectFields(msg);
+
+  const typEl = addTyping();
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${GROQ_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: 'llama-3.3-70b-versatile',
+        max_tokens: 400,
+        messages: [
+          { role:'system', content: SYSTEM_PROMPT },
+          ...history
+        ]
+      })
+    });
+    const data = await res.json();
+    const reply = data.choices?.[0]?.message?.content || "Maafi chahta hun, kuch issue aa gaya. Please dobara try karein.";
+    typEl.remove();
+    addMsg('bot', reply);
+    history.push({ role:'assistant', content: reply });
+    detectFields(reply);
+    checkLeadComplete(reply);
+    if (history.length === 2) showChips(['2BHK dhundh raha hun', '3BHK chahiye', 'Plot chahiye', 'Budget 50 lakh hai']);
+  } catch(e) {
+    typEl.remove();
+    addMsg('bot', '⚠️ Network issue. Please page refresh karein aur dobara try karein.');
+  }
+}
+
+/* ── field detection ── */
+function detectFields(text) {
+  if (/[6-9]\d{9}/.test(text.replace(/\s/g,''))) collected.phone = true;
+  if (/\b(lakh|lac|l\b|\d{2,3}\s*l)/i.test(text)) collected.budget = true;
+  if (/\b(2bhk|3bhk|bhk|flat|plot|villa|duplex|commercial)/i.test(text)) collected.req = true;
+  if (/\b(main|mera naam|naam|i am|i'm)\b/i.test(text) || /naam\s*[:=]?\s*\w+/i.test(text)) collected.naam = true;
+  updateProgress();
+}
+
+function updateProgress() {
+  const done = Object.values(collected).filter(Boolean).length;
+  const pct = Math.round((done / 4) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+
+/* ── lead complete detection ── */
+function checkLeadComplete(reply) {
+  if (leadSaved) return;
+  const match = reply.match(/LEAD_COMPLETE:\s*Naam=([^|]+)\|?\s*Phone=([^|]+)\|?\s*Budget=([^|]+)\|?\s*Req=([^\n"]+)/i);
+  if (match) {
+    leadSaved = true;
+    const lead = {
+      id: leadId++,
+      naam: match[1].trim(),
+      phone: match[2].trim(),
+      budget: match[3].trim(),
+      req: match[4].trim(),
+      time: new Date().toLocaleTimeString('hi-IN', {hour:'2-digit', minute:'2-digit'}),
+      status: 'New'
+    };
+    leads.unshift(lead);
+    setTimeout(() => showWAToast(lead), 600);
+    updateProgress();
+    document.getElementById('prog-fill').style.width = '100%';
+    document.getElementById('prog-pct').textContent = '100%';
+  }
+}
+
+/* ── WhatsApp toast ── */
+function showWAToast(lead) {
+  document.getElementById('wa-body').innerHTML =
+    `Naam: ${lead.naam}<br>Phone: ${lead.phone}<br>Budget: ${lead.budget}<br>Req: ${lead.req}`;
+  const t = document.getElementById('wa-toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 5500);
+}
+
+/* ── DOM helpers ── */
+function addMsg(role, text) {
+  const el = document.createElement('div');
+  el.className = `msg ${role}`;
+  el.innerHTML = `
+    <div class="av">${role==='bot'?'🏠':'👤'}</div>
+    <div class="bubble">${text.replace(/LEAD_COMPLETE:[^\n]*/gi,'').replace(/\n/g,'<br>')}</div>`;
+  document.getElementById('messages').appendChild(el);
+  document.getElementById('messages').scrollTop = 9999;
+  return el;
+}
+function addTyping() {
+  const el = document.createElement('div');
+  el.className = 'typing';
+  el.innerHTML = `<div class="av">🏠</div><div class="dots"><span></span><span></span><span></span></div>`;
+  document.getElementById('messages').appendChild(el);
+  document.getElementById('messages').scrollTop = 9999;
+  return el;
+}
+function showChips(opts) {
+  const el = document.createElement('div');
+  el.className = 'chips';
+  opts.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = o;
+    b.onclick = () => send(o);
+    el.appendChild(b);
+  });
+  document.getElementById('messages').appendChild(el);
+  document.getElementById('messages').scrollTop = 9999;
+}
+
+/* ═══════════════════════════════════════════
+   ADMIN PANEL
+   ═══════════════════════════════════════════ */
+function renderLeads() {
+  const tbody = document.getElementById('leads-body');
+  const empty = document.getElementById('leads-empty');
+  if (leads.length === 0) { tbody.innerHTML=''; empty.style.display='block'; }
+  else {
+    empty.style.display='none';
+    tbody.innerHTML = leads.map(l => `
+      <tr>
+        <td>${l.naam}</td>
+        <td>${l.phone}</td>
+        <td>${l.budget}</td>
+        <td style="color:var(--muted)">${l.req}</td>
+        <td>
+          <select class="status-sel" onchange="changeStatus(${l.id},this.value)">
+            ${['New','Warm','Hot 🔥','Called','Closed'].map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </td>
+        <td><button class="del" onclick="delLead(${l.id})">✕</button></td>
+      </tr>`).join('');
+  }
+  document.getElementById('st-total').textContent = leads.length;
+  document.getElementById('st-hot').textContent   = leads.filter(l=>l.status==='Hot 🔥').length;
+  document.getElementById('st-warm').textContent  = leads.filter(l=>l.status==='Warm').length;
+  document.getElementById('st-new').textContent   = leads.filter(l=>l.status==='New').length;
+}
+
+function changeStatus(id, val) {
+  const l = leads.find(l=>l.id===id);
+  if(l) { l.status=val; renderLeads(); }
+}
+function delLead(id) {
+  leads = leads.filter(l=>l.id!==id);
+  renderLeads();
+}
+function exportCSV() {
+  if(!leads.length) { alert('Abhi koi lead nahi hai!'); return; }
+  const rows = [['Naam','Phone','Budget','Requirement','Status','Time'],
+    ...leads.map(l=>[l.naam,l.phone,l.budget,l.req,l.status,l.time])];
+  const csv = rows.map(r=>r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download = 'singhs_properties_leads.csv';
+  a.click();
+}
+
+/* ═══════════════════════════════════════════
+   AUTO START
+   ═══════════════════════════════════════════ */
+window.onload = () => {
+  setTimeout(() => {
+    const greet = "Namaste! 🙏 Main Arjun hun, Singh's Properties ka Property Advisor.\n\nAap kaunsi property dhundh rahe hain? Budget aur requirement batayein — main aapke liye best options suggest karunga! 😊";
+    addMsg('bot', greet);
+    history.push({ role:'assistant', content: greet });
+    showChips(['2BHK under 50 lakh', '3BHK chahiye', 'Plot dhundh raha hun', 'Rental property']);
+  }, 500);
+};
+</script>
+</body>
+</html>
